@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive Periodic Table</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;padding:16px;background:#f5f7fb;color:#17202a}
+h1{font-size:24px;margin:0 0 6px}.sub{margin:0 0 14px;color:#64748b}
+.status{font-weight:600;margin:8px 0 14px;min-height:22px}
+.wrap{overflow-x:auto;padding-bottom:12px}.grid{display:grid;grid-template-columns:repeat(18,58px);grid-template-rows:repeat(7,82px);gap:5px;min-width:1129px}
+.card{position:relative;border:1px solid #cbd5e1;border-radius:9px;background:white;box-shadow:0 1px 2px #00000010;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.num{position:absolute;top:5px;left:6px;font-size:10px;color:#64748b}.sym{font-size:22px;font-weight:800}.name{font-size:10px;text-align:center;line-height:1.05;margin-top:4px}
+.speak{position:absolute;inset:0;border:0;background:transparent;border-radius:9px;cursor:pointer}.wiki{position:relative;z-index:2;font-size:9px;margin-top:4px;color:#2563eb}
+.series{margin-top:14px}.series-title{font-size:13px;color:#64748b;margin-bottom:5px}.seriesgrid{display:grid;grid-template-columns:repeat(18,58px);gap:5px;min-width:1129px}.seriesgrid .card:first-child{grid-column:4}
+</style>
+</head>
+<body>
+<h1>Interactive Periodic Table</h1>
+<p class="sub">Tap an element to hear its name and atomic number. Tap Wikipedia to open its article.</p>
+<div id="status" class="status">Ready — 118 elements</div>
+<div class="wrap"><div id="main" class="grid"></div></div>
+<div id="series"></div>
+<script>
+const E=[
+["H","Hydrogen",1,1,1],["He","Helium",2,18,1],
+["Li","Lithium",3,1,2],["Be","Beryllium",4,2,2],["B","Boron",5,13,2],["C","Carbon",6,14,2],["N","Nitrogen",7,15,2],["O","Oxygen",8,16,2],["F","Fluorine",9,17,2],["Ne","Neon",10,18,2],
+["Na","Sodium",11,1,3],["Mg","Magnesium",12,2,3],["Al","Aluminium",13,13,3],["Si","Silicon",14,14,3],["P","Phosphorus",15,15,3],["S","Sulfur",16,16,3],["Cl","Chlorine",17,17,3],["Ar","Argon",18,18,3],
+["K","Potassium",19,1,4],["Ca","Calcium",20,2,4],["Sc","Scandium",21,3,4],["Ti","Titanium",22,4,4],["V","Vanadium",23,5,4],["Cr","Chromium",24,6,4],["Mn","Manganese",25,7,4],["Fe","Iron",26,8,4],["Co","Cobalt",27,9,4],["Ni","Nickel",28,10,4],["Cu","Copper",29,11,4],["Zn","Zinc",30,12,4],["Ga","Gallium",31,13,4],["Ge","Germanium",32,14,4],["As","Arsenic",33,15,4],["Se","Selenium",34,16,4],["Br","Bromine",35,17,4],["Kr","Krypton",36,18,4],
+["Rb","Rubidium",37,1,5],["Sr","Strontium",38,2,5],["Y","Yttrium",39,3,5],["Zr","Zirconium",40,4,5],["Nb","Niobium",41,5,5],["Mo","Molybdenum",42,6,5],["Tc","Technetium",43,7,5],["Ru","Ruthenium",44,8,5],["Rh","Rhodium",45,9,5],["Pd","Palladium",46,10,5],["Ag","Silver",47,11,5],["Cd","Cadmium",48,12,5],["In","Indium",49,13,5],["Sn","Tin",50,14,5],["Sb","Antimony",51,15,5],["Te","Tellurium",52,16,5],["I","Iodine",53,17,5],["Xe","Xenon",54,18,5],
+["Cs","Caesium",55,1,6],["Ba","Barium",56,2,6],["La","Lanthanum",57,3,6],["Hf","Hafnium",72,4,6],["Ta","Tantalum",73,5,6],["W","Tungsten",74,6,6],["Re","Rhenium",75,7,6],["Os","Osmium",76,8,6],["Ir","Iridium",77,9,6],["Pt","Platinum",78,10,6],["Au","Gold",79,11,6],["Hg","Mercury",80,12,6],["Tl","Thallium",81,13,6],["Pb","Lead",82,14,6],["Bi","Bismuth",83,15,6],["Po","Polonium",84,16,6],["At","Astatine",85,17,6],["Rn","Radon",86,18,6],
+["Fr","Francium",87,1,7],["Ra","Radium",88,2,7],["Ac","Actinium",89,3,7],["Rf","Rutherfordium",104,4,7],["Db","Dubnium",105,5,7],["Sg","Seaborgium",106,6,7],["Bh","Bohrium",107,7,7],["Hs","Hassium",108,8,7],["Mt","Meitnerium",109,9,7],["Ds","Darmstadtium",110,10,7],["Rg","Roentgenium",111,11,7],["Cn","Copernicium",112,12,7],["Nh","Nihonium",113,13,7],["Fl","Flerovium",114,14,7],["Mc","Moscovium",115,15,7],["Lv","Livermorium",116,16,7],["Ts","Tennessine",117,17,7],["Og","Oganesson",118,18,7]
+];
+const L=[["Ce","Cerium",58],["Pr","Praseodymium",59],["Nd","Neodymium",60],["Pm","Promethium",61],["Sm","Samarium",62],["Eu","Europium",63],["Gd","Gadolinium",64],["Tb","Terbium",65],["Dy","Dysprosium",66],["Ho","Holmium",67],["Er","Erbium",68],["Tm","Thulium",69],["Yb","Ytterbium",70],["Lu","Lutetium",71]];
+const A=[["Th","Thorium",90],["Pa","Protactinium",91],["U","Uranium",92],["Np","Neptunium",93],["Pu","Plutonium",94],["Am","Americium",95],["Cm","Curium",96],["Bk","Berkelium",97],["Cf","Californium",98],["Es","Einsteinium",99],["Fm","Fermium",100],["Md","Mendelevium",101],["No","Nobelium",102],["Lr","Lawrencium",103]];
+const status=document.getElementById("status");
+function speak(name,num){
+ if("speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(name+", atomic number "+num);u.rate=.82;status.textContent="Speaking: "+name+" — atomic number "+num;u.onend=()=>status.textContent="Ready";speechSynthesis.speak(u)}
+ else status.textContent=name+", atomic number "+num;
+}
+function makeCard(e,col,row){
+ const [sym,name,num]=e,b=document.createElement("div");b.className="card";if(col){b.style.gridColumn=col;b.style.gridRow=row}
+ b.innerHTML=`<span class="num">${num}</span><span class="sym">${sym}</span><span class="name">${name}</span>`;
+ const btn=document.createElement("button");btn.className="speak";btn.setAttribute("aria-label",name+", atomic number "+num);btn.onclick=()=>speak(name,num);
+ const a=document.createElement("a");a.className="wiki";a.textContent="Wikipedia";a.target="_blank";a.rel="noopener";a.href="https://en.wikipedia.org/wiki/"+encodeURIComponent(name.replaceAll(" ","_"));
+ b.append(btn,a);return b;
+}
+E.forEach(e=>document.getElementById("main").appendChild(makeCard(e,e[3],e[4])));
+function addSeries(title,arr){const s=document.createElement("div");s.className="series";s.innerHTML=`<div class="series-title">${title}</div>`;const g=document.createElement("div");g.className="seriesgrid";arr.forEach(e=>g.appendChild(makeCard(e)));s.appendChild(g);document.getElementById("series").appendChild(s)}
+addSeries("Lanthanides",L);addSeries("Actinides",A);
+</script>
+</body>
+</html>
